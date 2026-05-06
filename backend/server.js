@@ -2,6 +2,8 @@ const express = require('express')
 const cors = require('cors')
 const { loadEnv } = require('./config/env')
 const { connectDB } = require('./config/db')
+const usersRoutes = require('./api/users/users.routes')
+const favoritesRoutes = require('./api/favorites/favorites.routes')
 
 const env = loadEnv()
 const app = express()
@@ -12,6 +14,9 @@ app.use(express.json())
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
+
+app.use('/api/users', usersRoutes)
+app.use('/api/favorites', favoritesRoutes)
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Route not found' })
