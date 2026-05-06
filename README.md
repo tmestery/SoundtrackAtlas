@@ -17,26 +17,63 @@ The Soundtrack Atlas is a full-stack music exploration web app for browsing arti
 
 ## Setup Instructions
 
-### 1) Clone and configure env
+### 1) MongoDB
 
-1. Copy `.env.example` to `.env` at the project root.
-2. Update values as needed.
+The backend needs MongoDB running.
 
-### 2) Install dependencies
+**Local Mongo (default)**
+
+- Install/start MongoDB so it listens on `127.0.0.1:27017`
+- Typical connection string:
+
+`mongodb://127.0.0.1:27017/soundtrack_atlas`
+
+**MongoDB Atlas**
+
+- Paste your Atlas connection string into `MONGO_URI` instead
+
+### 2) Environment variables
+
+Backend reads **`backend/.env`** (recommended place for your file).
+
+Minimal example:
+
+```
+PORT=5051
+MONGO_URI=mongodb://127.0.0.1:27017/soundtrack_atlas
+JWT_SECRET=replace-this
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+Frontend reads **`frontend/.env` or `frontend/.env.local`** (Vite convention).
+
+Minimal example:
+
+```
+VITE_API_URL=http://localhost:5051/api
+```
+
+Note: **`PORT` and `VITE_API_URL` must use the same port**.
+
+### 3) Install dependencies
 
 From the project root:
 
 - `npm install --prefix frontend`
 - `npm install --prefix backend`
 
-### 3) Run the backend
+### 4) Run servers
+
+Terminal 1 (backend):
 
 - `npm run dev --prefix backend`
 
-Backend defaults to `http://localhost:5000`.
-
-### 4) Run the frontend
+Terminal 2 (frontend):
 
 - `npm run dev --prefix frontend`
 
-Frontend defaults to `http://localhost:5173`.
+Open `http://localhost:5173` (frontend).
+
+Optional quick backend check:
+
+- `curl http://localhost:<PORT>/api/health` should return `{ "status": "ok" }`
