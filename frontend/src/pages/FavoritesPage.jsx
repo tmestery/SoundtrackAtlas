@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { listFavorites, removeFavorite, updateFavorite } from '../api/favoritesApi'
+
+function isMongoId(value) {
+  return typeof value === 'string' && /^[a-fA-F0-9]{24}$/.test(value)
+}
 
 export default function FavoritesPage() {
   const [favorites, setFavorites] = useState([])
@@ -7,6 +12,10 @@ export default function FavoritesPage() {
   const [error, setError] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [draftNote, setDraftNote] = useState('')
+  const [draftTrackTitle, setDraftTrackTitle] = useState('')
+  const [draftArtistName, setDraftArtistName] = useState('')
+  const [draftGenre, setDraftGenre] = useState('')
+  const [draftDecade, setDraftDecade] = useState('')
 
   async function loadFavorites() {
     try {
@@ -37,16 +46,30 @@ export default function FavoritesPage() {
   function startEdit(item) {
     setEditingId(item._id)
     setDraftNote(item.notes || '')
+    setDraftTrackTitle(item.trackTitle || '')
+    setDraftArtistName(item.artistName || '')
+    setDraftGenre(item.genre || '')
+    setDraftDecade(item.decade || '')
   }
 
   async function saveEdit(id) {
     try {
-      const updated = await updateFavorite(id, { notes: draftNote })
+      const updated = await updateFavorite(id, {
+        notes: draftNote,
+        trackTitle: draftTrackTitle,
+        artistName: draftArtistName,
+        genre: draftGenre,
+        decade: draftDecade,
+      })
       setFavorites((prev) => prev.map((item) => (item._id === id ? updated : item)))
       setEditingId(null)
       setDraftNote('')
+      setDraftTrackTitle('')
+      setDraftArtistName('')
+      setDraftGenre('')
+      setDraftDecade('')
     } catch (_error) {
-      setError('Unable to update note.')
+      setError('Unable to save changes.')
     }
   }
 
@@ -70,7 +93,7 @@ export default function FavoritesPage() {
         <div className="relative z-[1] mt-4 space-y-3">
           <h1 className="text-4xl font-bold">Favorites grove</h1>
           <p className="text-emerald-100/80">
-            Every treasured artist nests here — add notes like moss on branches and prune when playlists thin out.
+            Every treasured pick nests here — track titles, catalog tags, and notes stay in sync while you revisit the grove.
           </p>
           <div className="flex flex-wrap gap-2 text-sm text-emerald-100/70">
             <span className="rounded-full border border-white/20 px-3 py-1">Entries: {favorites.length}</span>
@@ -86,7 +109,7 @@ export default function FavoritesPage() {
       {favorites.length === 0 ? (
         <div className="card border-dashed border-emerald-200/40 text-center text-emerald-100/80">
           <p className="text-lg font-semibold text-[var(--color-brand-glow)]">No favorites yet</p>
-          <p className="mt-2 text-sm">Add artists from any detail page to watch this grove bloom.</p>
+          <p className="mt-2 text-sm">Add picks from artist pages — titles and tags carry over automatically.</p>
         </div>
       ) : null}
 
@@ -94,11 +117,44 @@ export default function FavoritesPage() {
         {favorites.map((item) => (
           <article key={item._id} className="card border-white/10">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-[0.35em] text-emerald-200/70">Artist link</p>
-                <p className="break-all text-xl font-semibold text-[var(--color-brand-glow)]">{item.artistId}</p>
+              <div className="min-w-0 flex-1 space-y-3">
+                <p className="text-xs uppercase tracking-[0.35em] text-emerald-200/70">
+                  {item.trackTitle?.trim() ? 'Track spotlight' : 'Artist bookmark'}
+                </p>
+                {item.trackTitle?.trim() ? (
+                  <h2 className="text-2xl font-bold leading-tight text-[var(--color-brand-glow)]">{item.trackTitle.trim()}</h2>
+                ) : null}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-emerald-100/90">
+                  {item.artistName?.trim() ? (
+                    <>
+                      <span className="text-lg font-semibold">{item.artistName.trim()}</span>
+                      {isMongoId(item.artistId) ? (
+                        <Link to={`/artists/${item.artistId}`} className="text-sm font-medium text-emerald-200/85 underline underline-offset-4 hover:text-white">
+                          Open dossier
+                        </Link>
+                      ) : null}
+                    </>
+                  ) : isMongoId(item.artistId) ? (
+                    <Link
+                      to={`/artists/${item.artistId}`}
+                      className="break-all text-lg font-semibold text-[var(--color-brand-glow)] underline-offset-4 hover:underline"
+                    >
+                      View artist
+                    </Link>
+                  ) : (
+                    <span className="break-all text-sm text-emerald-100/65">Artist reference unavailable</span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs text-emerald-100/75">
+                  {(item.genre || '').trim() ? (
+                    <span className="rounded-full border border-white/15 bg-black/30 px-3 py-1">Genre • {item.genre.trim()}</span>
+                  ) : null}
+                  {(item.decade || '').trim() ? (
+                    <span className="rounded-full border border-white/15 bg-black/30 px-3 py-1">Era • {item.decade.trim()}</span>
+                  ) : null}
+                </div>
               </div>
-              <span className="rounded-full border border-white/25 px-4 py-1 text-xs text-emerald-100/80">
+              <span className="rounded-full border border-white/25 px-4 py-1 text-xs text-emerald-100/80 whitespace-nowrap self-start">
                 Added • {new Date(item.dateAdded || item.createdAt).toLocaleDateString()}
               </span>
             </div>
@@ -106,6 +162,46 @@ export default function FavoritesPage() {
             <div className="mt-4">
               {editingId === item._id ? (
                 <div className="space-y-3 rounded-2xl border border-emerald-200/35 bg-black/35 p-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block space-y-1 text-sm font-semibold text-emerald-100">
+                      Track title (optional)
+                      <input
+                        type="text"
+                        value={draftTrackTitle}
+                        onChange={(e) => setDraftTrackTitle(e.target.value)}
+                        className="input-field text-sm font-normal"
+                        placeholder="e.g., Late night loop"
+                      />
+                    </label>
+                    <label className="block space-y-1 text-sm font-semibold text-emerald-100">
+                      Artist name
+                      <input
+                        type="text"
+                        value={draftArtistName}
+                        onChange={(e) => setDraftArtistName(e.target.value)}
+                        className="input-field text-sm font-normal"
+                        placeholder="Synced from dossier"
+                      />
+                    </label>
+                    <label className="block space-y-1 text-sm font-semibold text-emerald-100">
+                      Genre
+                      <input
+                        type="text"
+                        value={draftGenre}
+                        onChange={(e) => setDraftGenre(e.target.value)}
+                        className="input-field text-sm font-normal"
+                      />
+                    </label>
+                    <label className="block space-y-1 text-sm font-semibold text-emerald-100">
+                      Decade / era
+                      <input
+                        type="text"
+                        value={draftDecade}
+                        onChange={(e) => setDraftDecade(e.target.value)}
+                        className="input-field text-sm font-normal"
+                      />
+                    </label>
+                  </div>
                   <label className="text-sm font-semibold text-emerald-100">Listening notes</label>
                   <textarea
                     value={draftNote}
@@ -131,7 +227,7 @@ export default function FavoritesPage() {
 
             <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" onClick={() => startEdit(item)} className="btn-secondary">
-                {editingId === item._id ? 'Editing…' : 'Annotate grove'}
+                {editingId === item._id ? 'Editing…' : 'Edit pick'}
               </button>
               <button type="button" onClick={() => handleDelete(item._id)} className="btn-danger">
                 Remove from grove

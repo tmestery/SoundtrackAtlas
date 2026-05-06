@@ -24,6 +24,31 @@ const favoriteSchema = new mongoose.Schema(
       maxlength: 300,
       default: '',
     },
+    trackTitle: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+      default: '',
+    },
+    /** Denormalized copy of artist name at save time (optional; also from populate) */
+    artistName: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+      default: '',
+    },
+    genre: {
+      type: String,
+      trim: true,
+      maxlength: 120,
+      default: '',
+    },
+    decade: {
+      type: String,
+      trim: true,
+      maxlength: 40,
+      default: '',
+    },
   },
   { timestamps: true }
 )

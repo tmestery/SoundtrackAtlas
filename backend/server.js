@@ -5,6 +5,7 @@ const { connectDB } = require('./config/db')
 const authRoutes = require('./api/auth/auth.routes')
 const usersRoutes = require('./api/users/users.routes')
 const favoritesRoutes = require('./api/favorites/favorites.routes')
+const artistsRoutes = require('./api/artists/artists.routes')
 
 const env = loadEnv()
 const app = express()
@@ -19,6 +20,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/users', usersRoutes)
 app.use('/api/favorites', favoritesRoutes)
+app.use('/api/artists', artistsRoutes)
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Route not found' })

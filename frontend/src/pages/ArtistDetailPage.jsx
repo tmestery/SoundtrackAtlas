@@ -9,6 +9,7 @@ export default function ArtistDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [trackTitleDraft, setTrackTitleDraft] = useState('')
 
   useEffect(() => {
     async function fetchArtist() {
@@ -29,13 +30,29 @@ export default function ArtistDetailPage() {
     }
   }, [id])
 
+  useEffect(() => {
+    setTrackTitleDraft('')
+  }, [artist?._id])
+
   async function handleAddFavorite() {
     if (!artist?._id) return
     try {
-      await addFavorite({ artistId: artist._id })
-      setMessage('Added to favorites.')
-    } catch (_error) {
-      setMessage('Could not add favorite.')
+      await addFavorite({
+        artistId: artist._id,
+        trackTitle: trackTitleDraft,
+        artistName: artist.name,
+        genre: artist.genre,
+        decade: artist.decade,
+      })
+      setMessage('Added to favorites with your spotlight track.')
+      setTrackTitleDraft('')
+    } catch (error) {
+      const duplicate = error?.response?.status === 409
+      setMessage(
+        duplicate
+          ? 'This artist is already in your grove. Open Favorites to add a track title or tweak notes.'
+          : 'Could not add favorite.'
+      )
     }
   }
 
@@ -93,6 +110,17 @@ export default function ArtistDetailPage() {
               <p className="text-sm uppercase tracking-[0.35em] text-emerald-200/80">Glowline pick</p>
               <div className="mt-8 h-44 rounded-3xl bg-gradient-to-br from-[var(--color-brand-mint)]/80 to-teal-500/65 shadow-[inset_0_0_30px_rgb(134_239_172_/_30%)]" />
             </div>
+            <label className="flex flex-col gap-2 rounded-3xl border border-white/15 bg-black/35 px-5 py-4 text-sm text-emerald-100">
+              Spotlight track (saved with this favorite)
+              <input
+                type="text"
+                value={trackTitleDraft}
+                onChange={(e) => setTrackTitleDraft(e.target.value)}
+                className="input-field text-base font-semibold text-white"
+                placeholder="e.g., Midnight orchard session"
+              />
+              <span className="text-xs font-normal text-emerald-100/65">Genre and decade copy over from this dossier.</span>
+            </label>
             <button type="button" onClick={handleAddFavorite} className="btn-primary w-full justify-center py-4 text-lg">
               Add to Favorites
             </button>
