@@ -3,6 +3,7 @@ import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis
 import { useAuth } from '../context/AuthContext'
 import { listFavorites } from '../api/favoritesApi'
 import { changePassword, deleteAccount, getProfile, updateProfile } from '../api/profileApi'
+import { generateProfileInsights } from '../api/aiApi'
 
 const COLORS = ['#0f5132', '#1b7f5e', '#34d399', '#bbf7d0', '#14532d', '#d1fae5']
 
@@ -21,6 +22,9 @@ export default function ProfilePage() {
   const [form, setForm] = useState({ displayName: '', bio: '', avatarUrl: '', username: '' })
   const [passwordModalOpen, setPasswordModalOpen] = useState(false)
   const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '' })
+  const [aiGoal, setAiGoal] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiResult, setAiResult] = useState(null)
 
   useEffect(() => {
     async function loadPage() {
@@ -92,6 +96,19 @@ export default function ProfilePage() {
       logout()
     } catch (_error) {
       setError('Unable to delete account.')
+    }
+  }
+
+  async function handleGenerateInsights() {
+    try {
+      setError('')
+      setAiLoading(true)
+      const data = await generateProfileInsights({ goal: aiGoal })
+      setAiResult(data)
+    } catch (requestError) {
+      setError(requestError?.response?.data?.error || 'Unable to generate AI insights.')
+    } finally {
+      setAiLoading(false)
     }
   }
 
@@ -220,6 +237,74 @@ export default function ProfilePage() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+        </article>
+
+        <article className="card space-y-5 lg:col-span-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span className="badge border-emerald-500/35 bg-black/65 text-emerald-100">AI taste coach</span>
+              <h2 className="mt-3 text-xl font-semibold text-[var(--color-brand-glow)]">Groq listening strategy</h2>
+              <p className="mt-1 text-sm text-emerald-100/75">
+                Uses your profile + favorites to generate a persona summary, next-track ideas, and a weekly challenge.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3 rounded-3xl border border-white/15 bg-black/35 p-4">
+            <label className="block text-sm font-semibold text-emerald-100">
+              Focus goal (optional)
+              <textarea
+                rows={3}
+                maxLength={280}
+                className="mt-2 input-field resize-none text-sm leading-relaxed"
+                placeholder="Example: I want more workout energy but still keep alternative-rock roots."
+                value={aiGoal}
+                onChange={(e) => setAiGoal(e.target.value)}
+              />
+            </label>
+            <button type="button" className="btn-primary" disabled={aiLoading} onClick={handleGenerateInsights}>
+              {aiLoading ? 'Generating insights…' : 'Generate AI strategy'}
+            </button>
+          </div>
+
+          {aiResult?.insights ? (
+            <div className="space-y-4 rounded-3xl border border-emerald-200/35 bg-black/35 p-5">
+              <div>
+                <p className="text-xs uppercase tracking-[0.3em] text-emerald-200/70">Persona summary</p>
+                <p className="mt-2 text-emerald-100/90">{aiResult.insights.personaSummary || 'No summary returned.'}</p>
+              </div>
+
+              <div>
+                <p className="text-xs uppercase tracking-[0.3em] text-emerald-200/70">Pattern highlights</p>
+                <ul className="mt-2 space-y-2 text-sm text-emerald-100/85">
+                  {(aiResult.insights.patterns || []).map((pattern) => (
+                    <li key={pattern}>• {pattern}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <p className="text-xs uppercase tracking-[0.3em] text-emerald-200/70">Next recommendations</p>
+                <div className="mt-2 grid gap-3 md:grid-cols-3">
+                  {(aiResult.insights.nextRecommendations || []).map((item) => (
+                    <article key={`${item.artist}-${item.track}`} className="rounded-2xl border border-white/10 bg-black/25 p-3">
+                      <p className="font-semibold text-[var(--color-brand-glow)]">
+                        {item.track || 'Untitled'} · {item.artist || 'Unknown artist'}
+                      </p>
+                      <p className="mt-2 text-xs text-emerald-100/75">{item.why || 'No reason provided.'}</p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs uppercase tracking-[0.3em] text-emerald-200/70">Weekly challenge</p>
+                <p className="mt-2 text-sm text-emerald-100/85">
+                  {aiResult.insights.weeklyChallenge || 'No challenge returned.'}
+                </p>
+              </div>
+            </div>
+          ) : null}
         </article>
       </div>
 

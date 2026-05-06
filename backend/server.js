@@ -6,6 +6,7 @@ const authRoutes = require('./api/auth/auth.routes')
 const usersRoutes = require('./api/users/users.routes')
 const favoritesRoutes = require('./api/favorites/favorites.routes')
 const artistsRoutes = require('./api/artists/artists.routes')
+const aiRoutes = require('./api/ai/ai.routes')
 
 const env = loadEnv()
 const app = express()
@@ -21,6 +22,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/users', usersRoutes)
 app.use('/api/favorites', favoritesRoutes)
 app.use('/api/artists', artistsRoutes)
+app.use('/api/ai', aiRoutes)
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Route not found' })
