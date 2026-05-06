@@ -1,25 +1,26 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { loginLocal } from '../lib/localAuth'
+import { useAuth } from '../context/AuthContext'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const { login } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
-    setMessage('')
-
+    setLoading(true)
     try {
-      loginLocal({ email, password })
-      setMessage('Logged in successfully.')
+      await login({ email, password })
       navigate('/', { replace: true })
     } catch (submitError) {
-      setError(submitError.message)
+      setError(submitError?.response?.data?.error || submitError.message || 'Login failed.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -47,12 +48,15 @@ export default function LoginPage() {
             className="w-full rounded border px-3 py-2"
           />
         </label>
-        <button type="submit" className="w-full rounded bg-blue-600 px-4 py-2 text-white">
-          Login
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-60"
+        >
+          {loading ? 'Logging in...' : 'Login'}
         </button>
       </form>
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
-      {message && <p className="mt-3 text-sm text-slate-600">{message}</p>}
     </section>
   )
 }

@@ -1,24 +1,26 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { signupLocal } from '../lib/localAuth'
+import { useAuth } from '../context/AuthContext'
 
 export default function SignupPage() {
   const navigate = useNavigate()
+  const { signup } = useAuth()
   const [form, setForm] = useState({ username: '', email: '', password: '' })
-  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setError('')
-    setMessage('')
+    setLoading(true)
 
     try {
-      signupLocal(form)
-      setMessage('Account created successfully.')
+      await signup(form)
       navigate('/', { replace: true })
     } catch (submitError) {
-      setError(submitError.message)
+      setError(submitError?.response?.data?.error || submitError.message || 'Signup failed.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -56,12 +58,15 @@ export default function SignupPage() {
             className="w-full rounded border px-3 py-2"
           />
         </label>
-        <button type="submit" className="w-full rounded bg-blue-600 px-4 py-2 text-white">
-          Sign Up
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-60"
+        >
+          {loading ? 'Creating account...' : 'Sign Up'}
         </button>
       </form>
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
-      {message && <p className="mt-3 text-sm text-slate-600">{message}</p>}
     </section>
   )
 }

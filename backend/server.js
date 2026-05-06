@@ -2,6 +2,7 @@ const express = require('express')
 const cors = require('cors')
 const { loadEnv } = require('./config/env')
 const { connectDB } = require('./config/db')
+const authRoutes = require('./api/auth/auth.routes')
 const usersRoutes = require('./api/users/users.routes')
 const favoritesRoutes = require('./api/favorites/favorites.routes')
 
@@ -15,6 +16,7 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
 
+app.use('/api/auth', authRoutes)
 app.use('/api/users', usersRoutes)
 app.use('/api/favorites', favoritesRoutes)
 
