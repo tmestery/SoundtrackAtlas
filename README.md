@@ -53,6 +53,12 @@ Minimal example:
 VITE_API_URL=http://localhost:5051/api
 ```
 
+Optional navbar shortcut (real Mongo `_id` from your Artists collection):
+
+```
+VITE_SAMPLE_ARTIST_ID=yourArtistObjectIdHere
+```
+
 Note: **`PORT` and `VITE_API_URL` must use the same port**.
 
 ### 3) Install dependencies
