@@ -1,8 +1,8 @@
 export default function Footer() {
   return (
-    <footer className="border-t bg-white">
-      <div className="mx-auto w-full max-w-6xl px-6 py-4 text-sm text-slate-500">
-        <p>The Soundtrack Atlas - SE/COM S 3190 Final Project (Spring 2026)</p>
+    <footer className="relative z-[1] border-t border-white/10 bg-black/35 backdrop-blur-md">
+      <div className="page-inner px-4 py-5 text-xs text-emerald-100/80 sm:px-6 sm:text-sm">
+        <p>The Soundtrack Atlas • SE/COM S 3190 • Spring 2026</p>
       </div>
     </footer>
   )

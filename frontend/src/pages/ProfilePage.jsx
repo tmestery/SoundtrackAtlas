@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { listFavorites } from '../api/favoritesApi'
 import { changePassword, deleteAccount, getProfile, updateProfile } from '../api/profileApi'
 
-const COLORS = ['#2563eb', '#9333ea', '#0d9488', '#f59e0b', '#e11d48', '#14b8a6']
+const COLORS = ['#0f5132', '#1b7f5e', '#34d399', '#bbf7d0', '#14532d', '#d1fae5']
 
 function decadeFromArtistId(artistId) {
   if (!artistId) return 'Unknown'
@@ -96,92 +96,103 @@ export default function ProfilePage() {
   }
 
   return (
-    <section className="mx-auto max-w-6xl p-6">
-      <h1 className="mb-4 text-3xl font-bold">User Profile</h1>
-      {error && <p className="mb-3 text-red-600">{error}</p>}
-      {message && <p className="mb-3 text-green-700">{message}</p>}
+    <section className="mx-auto flex max-w-6xl flex-col gap-10">
+      <header className="relative overflow-hidden rounded-[2.5rem] border border-emerald-200/40 bg-gradient-to-r from-black/65 via-black/35 to-transparent p-10 shadow-[0_35px_80px_-50px_rgb(134_239_172_/_45%)]">
+        <span className="badge border-black/65 bg-black/70 text-emerald-100">Profile grove</span>
+        <div className="relative z-[2] mt-4 space-y-3">
+          <h1 className="text-4xl font-bold">Your listening canopy</h1>
+          <p className="text-emerald-100/85">
+            Balance profile roots with charts that swell from your favorites — emerald analytics for obsessed ears.
+          </p>
+          <span className="inline-flex rounded-full border border-emerald-200/40 px-4 py-1 text-xs text-emerald-100/85">
+            Account role · {profile?.role || user?.role || 'listener'}
+          </span>
+        </div>
+      </header>
+
+      {error ? (
+        <p className="rounded-2xl border border-red-400/40 bg-red-900/40 px-5 py-3 text-center text-sm text-red-100">{error}</p>
+      ) : null}
+      {message ? (
+        <p className="rounded-2xl border border-emerald-400/35 bg-black/55 px-5 py-3 text-center text-sm text-emerald-100">{message}</p>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <article className="rounded border p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Profile Details</h2>
-            <button
-              type="button"
-              className="rounded border px-3 py-1"
-              onClick={() => setEditing((prev) => !prev)}
-            >
-              {editing ? 'Cancel' : 'Edit'}
+        <article className="card space-y-5">
+          <div className="mb-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-xl font-semibold text-[var(--color-brand-glow)]">Identity sheet</h2>
+            <button type="button" className="btn-secondary sm:self-auto" onClick={() => setEditing((prev) => !prev)}>
+              {editing ? 'Cancel tweaks' : 'Edit profile moss'}
             </button>
           </div>
 
           {editing ? (
-            <form onSubmit={handleSaveProfile} className="space-y-3">
+            <form onSubmit={handleSaveProfile} className="space-y-4 rounded-3xl border border-white/15 bg-black/35 p-4">
               <input
-                className="w-full rounded border p-2"
+                className="input-field"
                 placeholder="Username"
                 value={form.username}
                 onChange={(e) => setForm((prev) => ({ ...prev, username: e.target.value }))}
               />
               <input
-                className="w-full rounded border p-2"
-                placeholder="Display Name"
+                className="input-field"
+                placeholder="Display name"
                 value={form.displayName}
                 onChange={(e) => setForm((prev) => ({ ...prev, displayName: e.target.value }))}
               />
               <input
-                className="w-full rounded border p-2"
+                className="input-field"
                 placeholder="Avatar URL"
                 value={form.avatarUrl}
                 onChange={(e) => setForm((prev) => ({ ...prev, avatarUrl: e.target.value }))}
               />
               <textarea
-                className="w-full rounded border p-2"
-                placeholder="Bio"
-                rows={4}
+                rows={5}
+                className="input-field resize-none leading-relaxed"
+                placeholder="Tell your grove what you crave"
                 value={form.bio}
                 onChange={(e) => setForm((prev) => ({ ...prev, bio: e.target.value }))}
               />
-              <button type="submit" className="rounded bg-blue-600 px-4 py-2 text-white">
-                Save Profile
+              <button type="submit" className="btn-primary w-full justify-center">
+                Anchor changes
               </button>
             </form>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-3 rounded-3xl border border-white/15 bg-black/35 p-4 text-emerald-100">
               <p>
-                <span className="font-semibold">Username:</span> {profile?.username || '—'}
+                <span className="text-xs uppercase tracking-[0.3em] text-emerald-200/70">Username</span>{' '}
+                <span className="block text-lg font-semibold text-[var(--color-brand-glow)]">{profile?.username || '—'}</span>
               </p>
               <p>
-                <span className="font-semibold">Display Name:</span> {profile?.displayName || '—'}
+                <span className="text-xs uppercase tracking-[0.3em] text-emerald-200/70">Display name</span>{' '}
+                <span className="block text-lg font-semibold text-[var(--color-brand-glow)]">{profile?.displayName || '—'}</span>
               </p>
               <p>
-                <span className="font-semibold">Email:</span> {profile?.email || user?.email || '—'}
+                <span className="text-xs uppercase tracking-[0.3em] text-emerald-200/70">Email vine</span>{' '}
+                <span className="block text-lg font-semibold text-[var(--color-brand-glow)]">{profile?.email || user?.email || '—'}</span>
               </p>
               <p>
-                <span className="font-semibold">Bio:</span> {profile?.bio || '—'}
+                <span className="text-xs uppercase tracking-[0.3em] text-emerald-200/70">Bio</span>{' '}
+                <span className="mt-2 block text-sm text-emerald-50/80">{profile?.bio || '—'}</span>
               </p>
             </div>
           )}
 
-          <div className="mt-4 flex gap-2">
-            <button
-              type="button"
-              className="rounded bg-slate-800 px-3 py-1 text-white"
-              onClick={() => setPasswordModalOpen(true)}
-            >
-              Change Password
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-secondary flex-1 basis-[200px]" onClick={() => setPasswordModalOpen(true)}>
+              Change password
             </button>
-            <button
-              type="button"
-              className="rounded bg-red-600 px-3 py-1 text-white"
-              onClick={handleDeleteAccount}
-            >
-              Delete Account
+            <button type="button" className="btn-danger flex-1 basis-[200px]" onClick={handleDeleteAccount}>
+              Delete canopy
             </button>
           </div>
         </article>
 
-        <article className="rounded border p-4">
-          <h2 className="mb-2 text-xl font-semibold">Favorites by Genre</h2>
+        <article className="card space-y-4">
+          <div>
+            <span className="badge border-emerald-500/35 bg-black/65 text-emerald-100">Genre canopy</span>
+            <h2 className="mt-3 text-xl font-semibold text-[var(--color-brand-glow)]">Favorites by genre</h2>
+          </div>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -196,15 +207,16 @@ export default function ProfilePage() {
           </div>
         </article>
 
-        <article className="rounded border p-4 lg:col-span-2">
-          <h2 className="mb-2 text-xl font-semibold">Favorites by Decade</h2>
-          <div className="h-72">
+        <article className="card space-y-4 lg:col-span-2">
+          <span className="badge border-black/65 bg-black/70 text-emerald-100">Decades pulsing</span>
+          <h2 className="text-xl font-semibold text-[var(--color-brand-glow)]">Favorites by decade</h2>
+          <div className="h-72 rounded-3xl border border-emerald-200/35 bg-black/35 p-2">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={decadeData}>
                 <XAxis dataKey="name" />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#2563eb" />
+                <Bar dataKey="count" fill="var(--color-brand-mint)" radius={[12, 12, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -212,35 +224,43 @@ export default function ProfilePage() {
       </div>
 
       {passwordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <form onSubmit={handlePasswordChange} className="w-full max-w-md rounded bg-white p-4">
-            <h3 className="mb-2 text-lg font-semibold">Change Password</h3>
-            <input
-              type="password"
-              className="mb-2 w-full rounded border p-2"
-              placeholder="Current password"
-              value={passwordForm.currentPassword}
-              onChange={(e) =>
-                setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))
-              }
-            />
-            <input
-              type="password"
-              className="mb-4 w-full rounded border p-2"
-              placeholder="New password"
-              value={passwordForm.newPassword}
-              onChange={(e) => setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))}
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setPasswordModalOpen(false)}
-                className="rounded border px-3 py-1"
-              >
-                Cancel
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur">
+          <form
+            onSubmit={handlePasswordChange}
+            className="relative w-full max-w-md rounded-[1.75rem] border border-emerald-200/40 bg-[var(--color-brand-cream)] p-8 text-[var(--color-brand-deep)] shadow-[0_45px_90px_-50px_rgb(27_127_94_/_60%)]"
+          >
+            <div className="absolute -right-6 -top-6 h-32 w-32 rounded-full bg-emerald-200/60 blur-2xl" aria-hidden />
+            <h3 className="relative text-xl font-bold">Renew your lock</h3>
+            <p className="relative mt-1 text-sm text-slate-600">Swap credentials while moss still glows softly.</p>
+            <label className="relative mt-5 block text-sm font-semibold text-[var(--color-brand-forest)]">
+              Current password
+              <input
+                type="password"
+                className="mt-2 input-field-light"
+                value={passwordForm.currentPassword}
+                onChange={(e) =>
+                  setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))
+                }
+                required
+              />
+            </label>
+            <label className="relative mt-4 block text-sm font-semibold text-[var(--color-brand-forest)]">
+              New password
+              <input
+                type="password"
+                minLength={8}
+                className="mt-2 input-field-light"
+                value={passwordForm.newPassword}
+                onChange={(e) => setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))}
+                required
+              />
+            </label>
+            <div className="relative mt-6 flex flex-wrap justify-end gap-2">
+              <button type="button" className="btn-secondary" onClick={() => setPasswordModalOpen(false)}>
+                Never mind
               </button>
-              <button type="submit" className="rounded bg-blue-600 px-3 py-1 text-white">
-                Update
+              <button type="submit" className="btn-primary">
+                Seal vault
               </button>
             </div>
           </form>

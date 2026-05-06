@@ -2,19 +2,27 @@ import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 function linkClasses({ isActive }) {
-  return `rounded px-3 py-2 text-sm font-medium ${
-    isActive ? 'bg-blue-100 text-blue-700' : 'text-slate-700 hover:bg-slate-100'
-  }`
+  return [
+    'rounded-xl px-3 py-2 text-sm font-semibold tracking-tight transition',
+    isActive
+      ? 'bg-white/95 text-[var(--color-brand-deep)] shadow-[0_12px_30px_-12px_rgb(134_239_172_/_45%)]'
+      : 'text-emerald-100/90 hover:bg-white/15 hover:text-white',
+  ].join(' ')
 }
 
 export default function Navbar() {
   const { isAuthenticated, logout } = useAuth()
 
   return (
-    <header className="border-b bg-white">
-      <nav className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-4">
-        <NavLink to={isAuthenticated ? '/' : '/login'} className="text-lg font-semibold text-blue-700">
-          Soundtrack Atlas
+    <header className="relative z-20 sticky top-0 border-b border-white/10 bg-[var(--color-brand-deep)]/80 backdrop-blur-xl">
+      <nav className="page-inner flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <NavLink to={isAuthenticated ? '/' : '/login'} className="group inline-flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--color-brand-leaf)] to-[var(--color-brand-mint)] text-[var(--color-brand-deep)] font-bold shadow-[0_10px_35px_-10px_rgb(134_239_172_/_50%)]">
+            SA
+          </span>
+          <span className="text-lg font-bold tracking-tight text-white transition group-hover:text-[var(--color-brand-glow)]">
+            Soundtrack Atlas
+          </span>
         </NavLink>
         <div className="flex flex-wrap items-center gap-2">
           {isAuthenticated && (
@@ -50,7 +58,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={logout}
-              className="rounded px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+              className="rounded-xl border border-red-400/40 bg-red-600/85 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-600 hover:brightness-105"
             >
               Log out
             </button>

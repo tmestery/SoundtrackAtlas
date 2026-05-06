@@ -1,1 +1,126 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --color-brand-deep: #063b2e;
+  --color-brand-forest: #0d5c45;
+  --color-brand-leaf: #1b7f5e;
+  --color-brand-mint: #86efac;
+  --color-brand-glow: #bbf7d0;
+  --color-brand-cream: #f8faf8;
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth antialiased;
+  }
+  body {
+    @apply m-0 min-h-screen bg-[var(--color-brand-deep)] font-sans text-white;
+    background-image:
+      radial-gradient(ellipse 120% 80% at 20% -20%, rgb(134 239 172 / 0.15), transparent 50%),
+      radial-gradient(ellipse 100% 60% at 100% 0%, rgb(13 92 69 / 0.5), transparent 45%);
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  .page-inner {
+    @apply mx-auto w-full max-w-6xl;
+  }
+
+  .card {
+    @apply rounded-2xl border border-white/10 bg-white/5 p-6 shadow-xl shadow-black/20 backdrop-blur-md;
+  }
+
+  .card-solid {
+    @apply rounded-2xl border border-emerald-200/80 bg-[var(--color-brand-cream)] p-6 text-[var(--color-brand-deep)] shadow-xl;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-white/15 bg-black/25 px-4 py-3 text-white placeholder:text-white/40 outline-none transition focus:border-[var(--color-brand-mint)] focus:ring-2 focus:ring-[var(--color-brand-mint)]/30;
+  }
+
+  .input-field-light {
+    @apply w-full rounded-xl border border-emerald-200/60 bg-white px-4 py-3 text-[var(--color-brand-deep)] placeholder:text-slate-400 outline-none transition focus:border-[var(--color-brand-leaf)] focus:ring-2 focus:ring-emerald-200/70;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[var(--color-brand-leaf)] to-[var(--color-brand-mint)] px-5 py-3 font-semibold text-[var(--color-brand-deep)] shadow-lg shadow-emerald-900/30 transition hover:brightness-110 hover:shadow-emerald-600/40 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/10 px-5 py-3 font-medium text-white transition hover:bg-white/20 active:scale-[0.98];
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center rounded-xl border border-red-400/40 bg-red-600/85 px-4 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-red-600 active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-xl border border-emerald-300/70 bg-transparent px-4 py-2 text-sm font-semibold text-[var(--color-brand-deep)] transition hover:bg-emerald-50 active:scale-[0.98];
+  }
+
+  /* High-contrast link button on dark / glass surfaces */
+  .btn-outline-light {
+    @apply inline-flex items-center justify-center rounded-xl border border-[var(--color-brand-mint)]/55 bg-black/35 px-4 py-2 text-sm font-semibold tracking-normal text-emerald-50/95 transition hover:border-[var(--color-brand-mint)]/80 hover:bg-black/50 hover:text-[var(--color-brand-glow)] active:scale-[0.98];
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full border border-emerald-300/60 bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-brand-forest)];
+  }
+
+  /* Auth hero motion */
+  .auth-hero {
+    @apply relative isolate min-h-[520px] flex-1 overflow-hidden rounded-[2rem] border border-[var(--color-brand-mint)]/30 bg-gradient-to-br from-[var(--color-brand-leaf)]/40 via-[var(--color-brand-deep)] to-black px-8 py-11 text-white shadow-2xl sm:px-12 sm:py-14;
+  }
+
+  .auth-blob {
+    @apply pointer-events-none absolute rounded-full blur-3xl opacity-60 mix-blend-screen;
+    animation: blob-float 18s ease-in-out infinite alternate;
+  }
+
+  .auth-blob-delay {
+    animation-delay: -7s;
+  }
+
+  .auth-orbit-ring {
+    @apply pointer-events-none absolute inset-8 -z-[1] rounded-full border border-white/10;
+    animation: orbit-spin 24s linear infinite;
+  }
+
+  .auth-wave {
+    animation: gentle-wave 5s ease-in-out infinite alternate;
+  }
+
+  .auth-bubble {
+    @apply mix-blend-screen;
+    filter: blur(0.5px);
+  }
+}
+
+@keyframes blob-float {
+  0% {
+    transform: translate(0%, 0%) scale(1);
+  }
+  100% {
+    transform: translate(10%, -8%) scale(1.08);
+  }
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gentle-wave {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
